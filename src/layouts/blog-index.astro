@@ -1,5 +1,5 @@
 ---
-import i18n, { t } from 'i18next';
+import { t } from 'i18next';
 import { badgeVariants } from '@/components/ui/badge';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia } from '@/components/ui/empty';
@@ -124,7 +124,7 @@ const pagers = buildPager(pagination.current, pagination.total, makePaginateLink
       items.length > 0 && (
         <div class="flex flex-col gap-6">
           {items.map((post) => {
-            const title = post.data.title ?? post.slug;
+            const title = post.data.title ?? post.id;
             const date = format(post.data.date as Date, 'PPP');
             return (
               <Card className="gap-0 bg-background shadow-none hover:shadow-sm py-0 hover:border-border transition-shadow duration-200">
@@ -132,7 +132,7 @@ const pagers = buildPager(pagination.current, pagination.total, makePaginateLink
                   <a href={post.link} class="flex" tabindex="-1">
                     <img
                       src={post.data.thumbnail}
-                      alt={post.data.title ?? post.slug}
+                      alt={post.data.title ?? post.id}
                       class="rounded-t-xl w-full object-cover aspect-video sm:aspect-[2/1]"
                     />
                   </a>

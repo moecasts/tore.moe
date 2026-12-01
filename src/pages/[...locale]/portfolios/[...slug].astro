@@ -1,4 +1,5 @@
 ---
+import { render } from 'astro:content';
 import { buttonVariants } from '@/components/ui/button';
 import BlogLayout from '@/layouts/blog.astro';
 import { format } from '@/lib/date';
@@ -10,7 +11,7 @@ export async function getStaticPaths() {
   // Sort by date, newest first
   const sortedPortfolios = await getSortedPortfolios();
   return sortedPortfolios.map((portfolio, index) => ({
-    params: { slug: portfolio.data.slug ?? portfolio.slug },
+    params: { slug: portfolio.data.slug ?? portfolio.id },
     props: {
       portfolio,
       prevPortfolio: sortedPortfolios[index + 1] || null,
@@ -20,10 +21,10 @@ export async function getStaticPaths() {
 }
 
 const { portfolio, prevPortfolio, nextPortfolio } = Astro.props;
-const { Content } = await portfolio.render();
+const { Content } = await render(portfolio);
 
-const title = portfolio.data.title ?? portfolio.slug;
-const description = portfolio.data.description ?? extractDescription(portfolio.body);
+const title = portfolio.data.title ?? portfolio.id;
+const description = portfolio.data.description ?? extractDescription(portfolio.body ?? '');
 
 // SEO related data
 const seoContent = {
@@ -143,7 +144,7 @@ const seoContent = {
             <div class="flex-1 min-w-0 text-left">
               {prevPortfolio && (
                 <a
-                  href={`/portfolios/${prevPortfolio.data.slug ?? prevPortfolio.slug}`}
+                  href={`/portfolios/${prevPortfolio.data.slug ?? prevPortfolio.id}`}
                   class="inline-flex items-center gap-1 min-w-0 max-w-full hover:text-primary/80 !no-underline transition-colors duration-200"
                   title={prevPortfolio.data.title}
                   aria-label={prevPortfolio.data.title}
@@ -157,7 +158,7 @@ const seoContent = {
             <div class="flex-1 min-w-0 text-right">
               {nextPortfolio && (
                 <a
-                  href={`/portfolios/${nextPortfolio.data.slug ?? nextPortfolio.slug}`}
+                  href={`/portfolios/${nextPortfolio.data.slug ?? nextPortfolio.id}`}
                   class="inline-flex items-center gap-1 min-w-0 max-w-full hover:text-primary/80 !no-underline transition-colors duration-200"
                   title={nextPortfolio.data.title}
                   aria-label={nextPortfolio.data.title}

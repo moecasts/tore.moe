@@ -21,9 +21,10 @@ async function main() {
     // Define directories and files to copy
     const copyOperations = [
       { src: 'src/components/', dest: 'src/components/', delete: true },
+      { src: 'src/config/shiki/', dest: 'src/config/shiki/', delete: false },
       { src: 'src/config/theme.ts', dest: 'src/config/theme.ts', delete: false },
       { src: 'src/hooks/', dest: 'src/hooks/', delete: true },
-      { src: 'src/content/config.ts', dest: 'src/content/config.ts', delete: false },
+      { src: 'src/content.config.ts', dest: 'src/content.config.ts', delete: false },
       { src: 'src/layouts/', dest: 'src/layouts/', delete: true },
       { src: 'src/lib/', dest: 'src/lib/', delete: true },
       { src: 'src/pages/', dest: 'src/pages/', delete: true },
@@ -39,12 +40,12 @@ async function main() {
     for (const op of copyOperations) {
       const srcPath = path.join(tempDir, op.src);
       const destPath = path.join(process.cwd(), op.dest);
-      
+
       if (await exists(srcPath)) {
         if (op.delete && await exists(destPath)) {
           await fs.promises.rm(destPath, { recursive: true, force: true });
         }
-        
+
         if (await isDirectory(srcPath)) {
           await copyDirectory(srcPath, destPath);
         } else {
@@ -63,7 +64,7 @@ async function main() {
 
     // Clean up temporary directory
     await fs.promises.rm(tempDir, { recursive: true, force: true });
-    
+
     console.log('✅ Theme update successful!');
   } catch (error) {
     console.error('❌ Update failed:', error.message);
@@ -75,7 +76,7 @@ async function main() {
 function execCommand(command, args) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: 'inherit' });
-    
+
     child.on('close', (code) => {
       if (code === 0) {
         resolve();
@@ -83,7 +84,7 @@ function execCommand(command, args) {
         reject(new Error(`Command execution failed: ${command} ${args.join(' ')}`));
       }
     });
-    
+
     child.on('error', reject);
   });
 }
@@ -119,13 +120,13 @@ async function copyFile(src, dest) {
 async function copyDirectory(src, dest) {
   // Ensure destination directory exists
   await fs.promises.mkdir(dest, { recursive: true });
-  
+
   const entries = await fs.promises.readdir(src, { withFileTypes: true });
-  
+
   for (const entry of entries) {
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
-    
+
     if (entry.isDirectory()) {
       await copyDirectory(srcPath, destPath);
     } else {
@@ -140,36 +141,36 @@ async function mergePackageJson(srcPath, destPath) {
     // Read source and destination package.json
     const srcContent = await fs.promises.readFile(srcPath, 'utf8');
     const destContent = await fs.promises.readFile(destPath, 'utf8');
-    
+
     const srcPackage = JSON.parse(srcContent);
     const destPackage = JSON.parse(destContent);
-    
+
     // Define custom fields to preserve
     const preservedFields = [
       'name',
-      'description', 
+      'description',
       'author',
       'repository',
       'keywords'
     ];
-    
+
     // Create merged package.json
     const mergedPackage = { ...srcPackage };
-    
+
     // Preserve custom fields
     for (const field of preservedFields) {
       if (destPackage[field] !== undefined) {
         mergedPackage[field] = destPackage[field];
       }
     }
-    
+
     // Write merged package.json
     await fs.promises.writeFile(
-      destPath, 
+      destPath,
       JSON.stringify(mergedPackage, null, 2) + '\n',
       'utf8'
     );
-    
+
     console.log('✅ package.json merged and updated');
   } catch (error) {
     console.error('❌ Failed to merge package.json:', error.message);

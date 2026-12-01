@@ -30,7 +30,7 @@ export async function GET(context: APIContext) {
       items: localePosts.map((post) => ({
         title: post.data.title,
         pubDate: new Date(post.data.date as string),
-        link: `/${currentLocale}/posts/${post.data.slug || post.slug}`,
+        link: `/${currentLocale}/posts/${post.data.slug || post.id}`,
         customData: `<language>${currentLocale}</language>`,
       })),
     });

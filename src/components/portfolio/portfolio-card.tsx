@@ -10,8 +10,8 @@ interface PortfolioCardProps {
 }
 
 export function PortfolioCard({ portfolio }: PortfolioCardProps) {
-  const { data, slug } = portfolio;
-  const portfolioSlug = data.slug ?? slug;
+  const { data, id } = portfolio;
+  const portfolioSlug = data.slug ?? id;
 
   return (
     <Card className="relative flex flex-col hover:shadow-l py-0 pb-4 h-full overflow-hidden transition-all">

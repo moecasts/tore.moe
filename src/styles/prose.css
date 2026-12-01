@@ -123,7 +123,15 @@
 
     /* Table styles */
     table {
-      @apply my-4 border border-border rounded-lg w-full overflow-auto border-collapse;
+      @apply block my-4 border border-border rounded-lg w-fit max-w-full overflow-x-auto border-collapse;
+    }
+
+    .table-wrapper {
+      @apply my-4 border border-border rounded-lg w-full overflow-x-auto overflow-y-hidden;
+    }
+
+    .table-wrapper > table {
+      @apply table my-0 border-0 rounded-none w-full max-w-none overflow-visible;
     }
 
     th {

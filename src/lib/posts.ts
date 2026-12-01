@@ -42,7 +42,7 @@ export async function getSortedPosts(): Promise<CollectionEntry<'posts'>[]> {
 export function addLinksToItems(posts: CollectionEntry<'posts'>[]): PostWithLink[] {
   return posts.map((p) => ({
     ...p,
-    link: `/posts/${p.data.slug ?? p.slug}`,
+    link: `/posts/${p.data.slug ?? p.id}`,
   }));
 }
 

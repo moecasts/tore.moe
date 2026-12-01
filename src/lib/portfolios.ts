@@ -48,7 +48,7 @@ export async function getSortedPortfolios(): Promise<CollectionEntry<'portfolios
 export function addLinksToItems(portfolios: CollectionEntry<'portfolios'>[]): PortfolioWithLink[] {
   return portfolios.map((p) => ({
     ...p,
-    link: `/portfolios/${p.data.slug ?? p.slug}`,
+    link: `/portfolios/${p.data.slug ?? p.id}`,
   }));
 }
 
